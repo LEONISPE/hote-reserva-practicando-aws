@@ -11,12 +11,14 @@ import com.phegondev.PhegonHotel.repo.RoomRepository;
 import com.phegondev.PhegonHotel.repo.UserRepository;
 import com.phegondev.PhegonHotel.service.interfac.IBookingService;
 import com.phegondev.PhegonHotel.service.interfac.IRoomService;
+import com.phegondev.PhegonHotel.utils.AwsSqs;
 import com.phegondev.PhegonHotel.utils.Utils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class BookingService implements IBookingService {
@@ -29,6 +31,9 @@ public class BookingService implements IBookingService {
     private RoomRepository roomRepository;
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private AwsSqs awsSqs;
 
 
     @Override
@@ -54,9 +59,21 @@ public class BookingService implements IBookingService {
             String bookingConfirmationCode = Utils.generateRandomConfirmationCode(10);
             bookingRequest.setBookingConfirmationCode(bookingConfirmationCode);
             bookingRepository.save(bookingRequest);
+            // Publicar evento en SQS tras confirmar guardado en MySQL
+            Map<String, Object> eventPayload = Map.of(
+                    "bookingConfirmationCode", bookingConfirmationCode,
+                    "guestName", user.getName(),
+                    "guestEmail", user.getEmail(),
+                    "roomType", room.getRoomType(),
+                    "checkInDate", bookingRequest.getCheckInDate().toString(),
+                    "checkOutDate", bookingRequest.getCheckOutDate().toString()
+            );
+           awsSqs.sendBookingEvent(eventPayload);
             response.setStatusCode(200);
             response.setMessage("successful");
             response.setBookingConfirmationCode(bookingConfirmationCode);
+
+
 
         } catch (OurException e) {
             response.setStatusCode(404);
