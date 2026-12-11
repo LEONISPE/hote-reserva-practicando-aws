@@ -38,7 +38,10 @@
             <artifactId>aws-lambda-java-events</artifactId>
             <version>3.14.0</version>
         </dependency>
-
+        <dependency>
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>dynamodb</artifactId>
+        </dependency>
         <!-- SDK v2 para guardar en S3 y publicar en SNS -->
         <dependency>
             <groupId>software.amazon.awssdk</groupId>
