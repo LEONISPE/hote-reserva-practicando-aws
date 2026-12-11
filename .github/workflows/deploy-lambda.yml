@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - master
+      - paths:
+          - 'hotel-booking-lambda/**'
+          - '.github/workflows/deploy-lambda.yml'
 
 jobs:
   build-and-deploy:
