@@ -24,9 +24,11 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
           cache: 'maven'
+          cache-dependency-path: hotel-booking-lambda/pom.xml
 
       # 3. Compilar y ejecutar tests (si un test falla, se detiene el pipeline)
       - name: Build & Test with Maven
+        working-directory: hotel-booking-lambda
         run: mvn clean package
 
       # 4. Autenticar GitHub Actions contra tu cuenta de AWS
@@ -39,6 +41,7 @@ jobs:
 
       # 5. Subir el .jar compilado directamente a tu función Lambda
       - name: Deploy JAR to AWS Lambda
+        working-directory: hotel-booking-lambda
         run: |
           aws lambda update-function-code \
             --function-name hotel-booking-lambda \
